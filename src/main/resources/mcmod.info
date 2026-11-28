@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "voxellod",
+    "name": "Voxel LOD",
+    "description": "\u0414\u0430\u043b\u0451\u043a\u0430\u044f \u043f\u0440\u043e\u0440\u0438\u0441\u043e\u0432\u043a\u0430: \u043c\u043e\u0434 \u0441\u0430\u043c \u0441\u0442\u0440\u043e\u0438\u0442 \u0443\u043f\u0440\u043e\u0449\u0451\u043d\u043d\u0443\u044e \u043a\u043e\u043f\u0438\u044e \u043c\u0438\u0440\u0430 \u0438 \u0440\u0438\u0441\u0443\u0435\u0442 \u0440\u0435\u043b\u044c\u0435\u0444 \u0434\u0430\u043b\u0435\u043a\u043e \u0437\u0430 \u043e\u0431\u044b\u0447\u043d\u043e\u0439 \u0434\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c\u044e. \u0422\u043e\u043b\u044c\u043a\u043e \u0434\u043b\u044f Minecraft 1.7.10 + Forge, \u043e\u0434\u0438\u043d\u043e\u0447\u043d\u0430\u044f \u0438\u0433\u0440\u0430. / Far view: builds a simplified copy of the world and draws terrain far beyond the normal render distance. Minecraft 1.7.10 + Forge only, singleplayer.",
+    "version": "${version}",
+    "mcversion": "1.7.10",
+    "url": "https://github.com/cani2223322-ux/VoxelLOD",
+    "updateUrl": "",
+    "authorList": [
+      "Aleksandr"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "parent": ""
+  }
+]

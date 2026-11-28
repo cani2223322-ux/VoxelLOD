@@ -1,0 +1,8 @@
+voxellod.config.enabled=Далёкая прорисовка
+voxellod.config.enabled.tooltip=Рисовать дальний рельеф за пределами обычной дальности прорисовки.
+voxellod.config.buildInGame=Собирать рельеф в игре
+voxellod.config.buildInGame.tooltip=Мод сам готовит дальний рельеф из файлов мира в фоне — работает в любом лаунчере. Новые и изменённые места подхватываются во время игры.
+voxellod.config.radiusChunks=Дальность (чанков)
+voxellod.config.radiusChunks.tooltip=Насколько далеко виден дальний рельеф: от 32 до 256 чанков. По умолчанию 128. Чем дальше, тем больше нагрузка.
+voxellod.config.fogStartPercent=Начало тумана, %%
+voxellod.config.fogStartPercent.tooltip=С какой части дальности начинается туман: 0 — сразу у игрока, 100 — у самого края. По умолчанию 75.

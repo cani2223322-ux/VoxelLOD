@@ -1,0 +1,16 @@
+# Changelog / Список изменений
+
+## Не выпущено / Unreleased
+
+## 0.1.0 — 2026-11-29 (pre-release)
+
+- Первый выпуск. Далёкая прорисовка рельефа до 256 чанков для Minecraft 1.7.10 + Forge (одиночная игра).
+  / First release. Distant terrain up to 256 chunks for Minecraft 1.7.10 + Forge (singleplayer).
+- Мод сам строит упрощённую копию мира в фоне во время игры; работает в любом лаунчере.
+  / The mod builds a simplified copy of the world in the background while you play; works with any launcher.
+- 5 уровней детализации, общий туман ближнего и дальнего мира, затемнение ночью.
+  / 5 levels of detail, shared fog for near and far terrain, darkening at night.
+- Экран настроек в игре (Mods → Voxel LOD → Config): дальность 32–256 чанков, начало тумана, сборка в игре.
+  / In-game config screen (Mods → Voxel LOD → Config): view distance 32–256 chunks, fog start, in-game building.
+- Защищённое чтение файлов мира: пределы размера на регион и чанк, свой разборщик NBT.
+  / Hardened world reading: size limits per region and chunk, own NBT parser.

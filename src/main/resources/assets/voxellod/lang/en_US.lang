@@ -1,0 +1,8 @@
+voxellod.config.enabled=Far view
+voxellod.config.enabled.tooltip=Draw distant terrain beyond the normal render distance.
+voxellod.config.buildInGame=Build terrain in game
+voxellod.config.buildInGame.tooltip=The mod prepares distant terrain from the world files in the background, so it works in any launcher; new and changed places are picked up while you play.
+voxellod.config.radiusChunks=View distance (chunks)
+voxellod.config.radiusChunks.tooltip=How far the distant terrain is drawn: 32 to 256 chunks. Default 128. The farther, the heavier the load.
+voxellod.config.fogStartPercent=Fog start, %%
+voxellod.config.fogStartPercent.tooltip=Percent of the view distance where fog begins: 0 — right at the player, 100 — at the very edge. Default 75.
