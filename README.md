@@ -20,6 +20,7 @@ Voxel LOD рисует рельеф мира далеко за пределам�
 - **Только одиночная игра.** На серверах мод не мешает (клиент заходит на сервер без мода), но дальний рельеф не рисует.
 - Работает в любом лаунчере. В лаунчере Silicon Gate мод ставится и настраивается автоматически.
 - Блоки других модов окрашиваются по их собственному цвету карты.
+- Работает с шейдерами ShadersModCore (проверено с SEUS 10.1): дальний рельеф рисуется программой рельефа шейдер-пака.
 
 ### Установка
 
@@ -87,6 +88,7 @@ Voxel LOD draws the world's terrain far beyond the normal render distance — up
 - **Singleplayer only.** It does not get in the way on servers (the client can join servers without the mod), but it does not draw distant terrain there.
 - Works with any launcher. The Silicon Gate launcher installs and sets it up automatically.
 - Blocks from other mods are coloured by their own map colour.
+- Works with ShadersModCore shaders (tested with SEUS 10.1): distant terrain is drawn with the shader pack's terrain program.
 
 ### Installation
 

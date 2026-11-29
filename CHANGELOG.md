@@ -2,6 +2,9 @@
 
 ## Не выпущено / Unreleased
 
+- Совместимость с шейдерами ShadersModCore (SEUS и др.): дальний рельеф теперь виден с включённым шейдер-паком.
+  / Compatibility with ShadersModCore shaders (SEUS etc.): distant terrain is now visible with a shader pack enabled.
+
 ## 0.1.0 — 2026-11-29 (pre-release)
 
 - Первый выпуск. Далёкая прорисовка рельефа до 256 чанков для Minecraft 1.7.10 + Forge (одиночная игра).

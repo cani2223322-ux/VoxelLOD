@@ -2,6 +2,7 @@ package com.voxelworkshop.lod;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 
 import cpw.mods.fml.client.event.ConfigChangedEvent;
@@ -9,11 +10,11 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * Клиентские события мода: тик (что грузить), начало кадра (что собирать) и
- * отрисовка LOD в событии тумана.
+ * Клиентские события мода: тик (что грузить), начало кадра (что собирать),
+ * отрисовка LOD в событии тумана (без шейдеров) и в конце кадра (с шейдерами).
  *
  * <p>Один объект регистрируется сразу на двух шинах: тики приходят из шины
- * FML, туман и выгрузка мира — из {@code MinecraftForge.EVENT_BUS}.</p>
+ * FML, туман, конец кадра и выгрузка мира — из {@code MinecraftForge.EVENT_BUS}.</p>
  */
 public final class ClientEvents {
 
@@ -65,6 +66,16 @@ public final class ClientEvents {
     @SubscribeEvent
     public void onRenderFog(EntityViewRenderEvent.RenderFogEvent e) {
         LodRenderer.render(e);
+    }
+
+    /**
+     * Конец кадра: с шейдерами ванильный мир уже в буфере глубины, поэтому LOD
+     * можно рисовать здесь — он пройдёт тест глубины только по небу. Без
+     * шейдеров обработчик ничего не делает (см. {@code LodRenderer}).
+     */
+    @SubscribeEvent
+    public void onRenderWorldLast(RenderWorldLastEvent e) {
+        LodRenderer.renderAfterWorld(e);
     }
 
     /**
