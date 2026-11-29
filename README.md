@@ -63,6 +63,12 @@ gradle build
 
 Готовый jar — в `build/libs/`.
 
+### Поддержать автора
+Мод бесплатный и делается одним разработчиком в свободное время. Если он вам нравится, можно помочь:
+- **Boosty** — разовый донат картой: [поддержать на Boosty](https://boosty.to/mix91/single-payment/donation/833243/target?share=target_link)
+- **USDT (сеть BEP20 / BNB Smart Chain):** `0x104EA56eC97149d33E1C9d3098bd24E0664ea5D5`
+  > Отправляйте только USDT и только в сети BEP20 — перевод в другой сети или другой монетой может потеряться.
+
 ### Лицензия
 
 © 2026 Aleksandr. Код открыт для просмотра; копирование и изменение — только с разрешения автора. Мод разрешено использовать в сборках и распространять. Подробнее — в [LICENSE](LICENSE).
@@ -121,6 +127,12 @@ gradle build
 ```
 
 The jar ends up in `build/libs/`.
+
+### Support the author
+The mod is free and made by one developer in spare time. If you enjoy it, you can help:
+- **Boosty** — a one-time card donation: [support on Boosty](https://boosty.to/mix91/single-payment/donation/833243/target?share=target_link)
+- **USDT (BEP20 / BNB Smart Chain network):** `0x104EA56eC97149d33E1C9d3098bd24E0664ea5D5`
+  > Send only USDT and only on the BEP20 network — a transfer on another network or in another coin may be lost.
 
 ### License
 
