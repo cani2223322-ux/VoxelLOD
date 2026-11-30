@@ -4,6 +4,8 @@
 
 - Совместимость с шейдерами ShadersModCore (SEUS и др.): дальний рельеф теперь виден с включённым шейдер-паком.
   / Compatibility with ShadersModCore shaders (SEUS etc.): distant terrain is now visible with a shader pack enabled.
+- Дальний рельеф на серверах: если мод стоит и на сервере, сервер сам собирает рельеф своего мира и раздаёт его игрокам с модом (кэш у клиента — `voxel-lod-servers/`). Настройки сервера — категория `server` в `config/voxellod.cfg`, у клиента — «Рельеф с сервера».
+  / Distant terrain on servers: with the mod on the server too, the server builds its world's terrain and sends it to players with the mod (client cache in `voxel-lod-servers/`). Server settings: `server` category in `config/voxellod.cfg`; client option: "Terrain from server".
 
 ## 0.1.0 — 2026-11-29 (pre-release)
 

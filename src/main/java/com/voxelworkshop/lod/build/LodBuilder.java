@@ -24,7 +24,8 @@ import com.voxelworkshop.lod.VoxelLod;
  * лаунчере и подхватывает места, которые игра досохранила уже после старта.</p>
  *
  * <p>Порядок обхода — от ближайших к игроку регионов: позицию пишет главный
- * поток через {@link #setPlayer(double, double)}. Свежесть проверяется по
+ * поток через {@link #setPlayer(double, double)}, а несколько точек (игроки
+ * на сервере) — через {@link #setPoints(double[])}. Свежесть проверяется по
  * заголовку готового файла ({@code sourceLen} и {@code sourceMtimeNs} в
  * миллисекундах); отпечаток генератора не сравнивается.</p>
  */
@@ -71,6 +72,12 @@ public final class LodBuilder {
     /** Позиция игрока для порядка обхода: пишет главный поток. */
     private volatile double playerX;
     private volatile double playerZ;
+    /**
+     * Точки для порядка обхода парами подряд: {@code x0, z0, x1, z1, ...}.
+     * {@code null} — точек нет, порядок считается по {@link #playerX} и
+     * {@link #playerZ}.
+     */
+    private volatile double[] points;
 
     /** Флаг работы: сбрасывается в {@link #stop()}. */
     private volatile boolean running;
@@ -159,6 +166,28 @@ public final class LodBuilder {
     public void setPlayer(double x, double z) {
         this.playerX = x;
         this.playerZ = z;
+        // Одна точка — это тот же путь, что и у списка точек.
+        setPoints(new double[] { x, z });
+    }
+
+    /**
+     * Точки, от которых считается порядок обхода регионов (например, игроки
+     * на сервере). Массив — пары координат подряд: {@code x0, z0, x1, z1, ...}.
+     * Регионы собираются от ближайшего к любой из точек.
+     *
+     * <p>Вызывать из главного потока. Массив копируется, поэтому дальше его
+     * можно менять свободно.</p>
+     *
+     * @param xz пары {@code x, z}; {@code null} или меньше двух чисел —
+     *           точек нет, порядок считается по позиции из
+     *           {@link #setPlayer(double, double)}
+     */
+    public void setPoints(double[] xz) {
+        if (xz == null || xz.length < 2) {
+            this.points = null;
+            return;
+        }
+        this.points = xz.clone();
     }
 
     // ------------------------------------------------------------------
@@ -239,13 +268,14 @@ public final class LodBuilder {
         return new File(this.worldDir, "DIM" + this.dim + "/region");
     }
 
-    /** Собирает список регионов папки с расстоянием до игрока. */
+    /** Собирает список регионов папки с расстоянием до ближайшей точки. */
     private List<Item> collect(File mcaDir) {
         List<Item> items = new ArrayList<Item>();
         File[] files = mcaDir.listFiles();
         if (files == null) {
             return items;
         }
+        double[] pts = this.points;
         double px = this.playerX;
         double pz = this.playerZ;
         for (int i = 0; i < files.length; i++) {
@@ -257,9 +287,31 @@ public final class LodBuilder {
             if (rc == null) {
                 continue;
             }
-            items.add(new Item(f, rc[0], rc[1], distanceSq(rc[0], rc[1], px, pz)));
+            items.add(new Item(f, rc[0], rc[1],
+                    distanceToRegion(rc[0], rc[1], pts, px, pz)));
         }
         return items;
+    }
+
+    /**
+     * Расстояние от региона до ближайшей из точек: перебираем все пары
+     * {@code x, z}. Регионов сотни, точек обычно единицы — перебор дешевле,
+     * чем любая хитрая структура.
+     */
+    private static double distanceToRegion(int rx, int rz, double[] points,
+            double px, double pz) {
+        if (points == null || points.length < 2) {
+            // Точек нет — как раньше: расстояние до позиции игрока.
+            return distanceSq(rx, rz, px, pz);
+        }
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i + 1 < points.length; i += 2) {
+            double d = distanceSq(rx, rz, points[i], points[i + 1]);
+            if (d < best) {
+                best = d;
+            }
+        }
+        return best;
     }
 
     /**
@@ -363,7 +415,7 @@ public final class LodBuilder {
         }
     }
 
-    /** Регион в очереди обхода: файл, координаты и расстояние до игрока. */
+    /** Регион в очереди обхода: файл, координаты и расстояние до ближайшей точки. */
     private static final class Item {
         final File file;
         final int rx;

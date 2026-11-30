@@ -9,6 +9,8 @@ import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
+import com.voxelworkshop.lod.net.ClientSync;
+
 /**
  * Клиентские события мода: тик (что грузить), начало кадра (что собирать),
  * отрисовка LOD в событии тумана (без шейдеров) и в конце кадра (с шейдерами).
@@ -25,6 +27,23 @@ public final class ClientEvents {
 
     /** Счётчик тиков (только главный поток). */
     private int ticks;
+
+    /**
+     * Подключает приём рельефа с сервера: слушатель готовых регионов и
+     * регистрация сетевых обработчиков.
+     *
+     * <p>Вызывать только из клиентской ветки preInit: {@link ClientSync} помечен
+     * {@code @SideOnly(CLIENT)}, на выделенном сервере его грузить нельзя.</p>
+     */
+    public static void registerServerTerrain() {
+        ClientSync.INSTANCE.setListener(new ClientSync.Listener() {
+            @Override
+            public void regionReady(int dim, int rx, int rz) {
+                LodManager.INSTANCE.serverRegionReady(dim, rx, rz);
+            }
+        });
+        ClientSync.INSTANCE.register();
+    }
 
     /**
      * Раз в секунду пересчитываем, какие регионы нужны, и ставим загрузку.

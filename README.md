@@ -17,7 +17,7 @@ Voxel LOD рисует рельеф мира далеко за пределам�
 ### Совместимость
 
 - **Только Minecraft 1.7.10 + Forge 10.13.4.1614.** На других версиях Minecraft, других версиях Forge и на Fabric мод не работает: он написан под API Forge 1.7.10, рисует через старый конвейер OpenGL и читает формат миров 1.7.10.
-- **Только одиночная игра.** На серверах мод не мешает (клиент заходит на сервер без мода), но дальний рельеф не рисует.
+- **Одиночная игра и серверы.** На сервере дальний рельеф рисуется, если мод стоит и на сервере: сервер собирает рельеф и раздаёт его игрокам. Сервер без мода и клиент без мода друг другу не мешают.
 - Работает в любом лаунчере. В лаунчере Silicon Gate мод ставится и настраивается автоматически.
 - Блоки других модов окрашиваются по их собственному цвету карты.
 - Работает с шейдерами ShadersModCore (проверено с SEUS 10.1): дальний рельеф рисуется программой рельефа шейдер-пака.
@@ -49,7 +49,7 @@ Voxel LOD рисует рельеф мира далеко за пределам�
 
 ### Известные ограничения
 
-- Только одиночная игра; на серверах дальний рельеф не рисуется.
+- На сервере без этого мода дальний рельеф не рисуется. На сервере с модом виден только уже сгенерированный мир.
 - Новый или только что изменённый участок мира появляется в дальнем рельефе после того, как игра его сохранит (обычно в течение минуты).
 - Первая сборка большого мира занимает время; пока она идёт, рельеф появляется постепенно.
 - Возможны небольшие ступеньки на стыках регионов.
@@ -85,7 +85,7 @@ Voxel LOD draws the world's terrain far beyond the normal render distance — up
 ### Compatibility
 
 - **Minecraft 1.7.10 + Forge 10.13.4.1614 only.** It does not work on other Minecraft versions, other Forge versions or Fabric: it is written against the Forge 1.7.10 API, renders with the legacy OpenGL pipeline and reads the 1.7.10 world format.
-- **Singleplayer only.** It does not get in the way on servers (the client can join servers without the mod), but it does not draw distant terrain there.
+- **Singleplayer and servers.** On a server, distant terrain is drawn when the mod is installed on the server too: the server builds the terrain and sends it to players. A server or client without the mod is not affected.
 - Works with any launcher. The Silicon Gate launcher installs and sets it up automatically.
 - Blocks from other mods are coloured by their own map colour.
 - Works with ShadersModCore shaders (tested with SEUS 10.1): distant terrain is drawn with the shader pack's terrain program.
@@ -115,7 +115,7 @@ Voxel LOD draws the world's terrain far beyond the normal render distance — up
 
 ### Known limitations
 
-- Singleplayer only; no distant terrain on servers.
+- No distant terrain on servers without this mod. On a server with the mod, only already generated terrain is shown.
 - A new or just changed area shows up in the distant terrain after the game saves it (usually within a minute).
 - The first build of a large world takes a while; terrain appears gradually until it finishes.
 - Small steps may be visible at region borders.

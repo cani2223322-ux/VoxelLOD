@@ -25,6 +25,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.voxelworkshop.lod.build.LodBuilder;
 import com.voxelworkshop.lod.build.LodColors;
+import com.voxelworkshop.lod.net.ClientSync;
 
 /**
  * Менеджер далёких регионов: решает, что нужно показать, грузит файлы в фоне
@@ -97,6 +98,24 @@ public final class LodManager {
      */
     public void regionBuilt(int rx, int rz) {
         this.builtQueue.offer(Long.valueOf(key(rx, rz)));
+    }
+
+    /**
+     * Регион пришёл с сервера и записан в кэш. Вызывать только из главного потока.
+     *
+     * @param dim измерение, к которому относится регион
+     */
+    public void serverRegionReady(int dim, int rx, int rz) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.theWorld == null) {
+            return;
+        }
+        if (mc.theWorld.provider.dimensionId != dim) {
+            // Другое измерение: его файлы нам сейчас не нужны.
+            return;
+        }
+        // Файл только что обновился — перезаказать его с диска.
+        this.regionBuilt(rx, rz);
     }
 
     /**
@@ -247,27 +266,58 @@ public final class LodManager {
         // Результаты фоновой сборки разбираем в начале тика: регионы, которые
         // игра досохранила (или которые собрал мод), перезакажутся с диска.
         drainBuilt();
-        if (mc == null || mc.theWorld == null || mc.thePlayer == null
-                || mc.getIntegratedServer() == null) {
+        if (mc == null || mc.theWorld == null || mc.thePlayer == null) {
             clear();
             return;
         }
-        File world = new File(mc.mcDataDir,
-                "saves/" + mc.getIntegratedServer().getFolderName());
-        File dir = new File(world, "voxel-lod/DIM" + mc.theWorld.provider.dimensionId);
         LodConfig config = VoxelLod.config();
+        int dim = mc.theWorld.provider.dimensionId;
+        // СЕРВЕРНЫЙ режим: одиночной игры нет, рельеф приходит с сервера.
+        boolean serverMode = mc.getIntegratedServer() == null;
+        File world = null;
+        File dir;
+        int radiusChunks;
+        if (!serverMode) {
+            // ЛОКАЛЬНЫЙ режим: папка мира и фоновый сборщик — как раньше.
+            world = new File(mc.mcDataDir,
+                    "saves/" + mc.getIntegratedServer().getFolderName());
+            dir = new File(world, "voxel-lod/DIM" + dim);
+            radiusChunks = config == null ? 0 : config.radiusChunks;
+        } else {
+            if (config == null || !config.enabled || !config.fromServer
+                    || !ClientSync.INSTANCE.active()) {
+                // Сервер без мода (или приём с сервера выключен) — нечего грузить.
+                clear();
+                return;
+            }
+            dir = ClientSync.INSTANCE.cacheDir(dim);
+            if (dir == null) {
+                clear();
+                return;
+            }
+            // Дальше того, что раздаёт сервер, не просим.
+            int serverRadius = ClientSync.INSTANCE.serverRadiusChunks();
+            radiusChunks = serverRadius > 0
+                    ? Math.min(config.radiusChunks, serverRadius) : config.radiusChunks;
+        }
         if (!dir.equals(this.currentDir)) {
             // clear() останавливает сборщик прошлой папки и обнуляет currentDir.
             clear();
             this.currentDir = dir;
-            startBuilder(mc, world, dir, config);
+            if (!serverMode) {
+                // Фоновый сборщик бывает только у локального мира.
+                startBuilder(mc, world, dir, config);
+            }
         }
-        if (!dir.isDirectory()) {
-            return;
-        }
-        if (config == null || !config.enabled) {
-            clear();
-            return;
+        if (!serverMode) {
+            // Порядок проверок локального режима прежний: папка, затем настройки.
+            if (!dir.isDirectory()) {
+                return;
+            }
+            if (config == null || !config.enabled) {
+                clear();
+                return;
+            }
         }
         double px = mc.thePlayer.posX;
         double pz = mc.thePlayer.posZ;
@@ -275,7 +325,7 @@ public final class LodManager {
             // От ближайших к игроку регионов собирается первым.
             this.builder.setPlayer(px, pz);
         }
-        double radius = (double) config.radiusChunks * 16.0D;
+        double radius = (double) radiusChunks * 16.0D;
         int minRx = (int) Math.floor((px - radius) / REGION_BLOCKS);
         int maxRx = (int) Math.floor((px + radius) / REGION_BLOCKS);
         int minRz = (int) Math.floor((pz - radius) / REGION_BLOCKS);
@@ -304,6 +354,22 @@ public final class LodManager {
             }
         }
         Collections.sort(needed, BY_DIST);
+
+        if (serverMode) {
+            // Запрос к серверу — до проверки папки: кэша может ещё не быть,
+            // а запросить регионы уже надо.
+            int[] rxz = new int[needed.size() * 2];
+            for (int i = 0; i < needed.size(); i++) {
+                Needed n = needed.get(i);
+                rxz[i * 2] = n.rx;
+                rxz[i * 2 + 1] = n.rz;
+            }
+            ClientSync.INSTANCE.want(dim, rxz);
+            if (!dir.isDirectory()) {
+                // Файлов ещё нет — загрузка пойдёт, когда они появятся.
+                return;
+            }
+        }
 
         long now = System.currentTimeMillis();
         for (int i = 0; i < needed.size(); i++) {
