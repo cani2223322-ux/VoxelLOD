@@ -38,7 +38,7 @@ public class VoxelLod {
     /** Отображаемое имя. */
     public static final String NAME = "Voxel LOD";
     /** Версия мода (должна совпадать с version в build.gradle). */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.2.0";
 
     /** Логгер мода; доступен после preInit. */
     private static Logger logger;
